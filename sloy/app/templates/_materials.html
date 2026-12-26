@@ -1,0 +1,41 @@
+<fieldset class="material-picker">
+  <legend>{{ t('material') }}</legend>
+  <div class="material-options">
+    {% for material in materials %}
+      {% set key = material|lower %}
+      <input class="sr" type="radio" name="material" value="{{ material }}" id="material-{{ key }}"
+             aria-describedby="material-{{ key }}-copy" {% if loop.first %}checked{% endif %}>
+      <label for="material-{{ key }}" class="material-{{ key }}">{{ material }}</label>
+    {% endfor %}
+  </div>
+  <div class="material-results">
+    {% for material in materials %}
+      {% set key = material|lower %}
+      <section class="material-panel material-{{ key }}" aria-labelledby="material-{{ key }}-title">
+        <div class="material-scene" aria-hidden="true">
+          <div class="material-art">
+            {% if material == 'PLA' %}
+              <span class="sample pla-sample"><b>{{ 'СЛОЙ' if lang == 'ru' else 'SLOY' }}</b></span>
+            {% elif material == 'PETG' %}
+              <span class="sample petg-sample"></span>
+              <i class="drop drop-first"></i><i class="drop drop-second"></i><i class="drop drop-third"></i>
+            {% elif material == 'TPU' %}
+              <span class="sample tpu-sample"></span>
+              <i class="press press-top"></i><i class="press press-bottom"></i>
+            {% else %}
+              <span class="sample abs-sample"></span>
+              <i class="heat heat-first"></i><i class="heat heat-second"></i><i class="heat heat-third"></i>
+            {% endif %}
+          </div>
+        </div>
+        <div class="material-copy" id="material-{{ key }}-copy">
+          <h3 id="material-{{ key }}-title">{{ t(key ~ '_title') }}</h3>
+          <dl>
+            <dt>{{ t('material_pro') }}</dt><dd>{{ t(key ~ '_pro') }}</dd>
+            <dt>{{ t('material_con') }}</dt><dd>{{ t(key ~ '_con') }}</dd>
+          </dl>
+        </div>
+      </section>
+    {% endfor %}
+  </div>
+</fieldset>

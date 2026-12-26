@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="{{ lang }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}{{ site_name }}{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css?v=4">
+{% if material_picker %}
+<link rel="stylesheet" href="/static/materials.css?v=3">
+<script type="module" src="/static/materials.js"></script>
+{% endif %}
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath d='M4 13l24-7v4L4 17zm0 7l24-7v4L4 24zm0 7l24-7v4L4 31z' fill='%23a43521'/%3E%3C/svg%3E">
+<script type="importmap">
+{"imports": {
+  "three": "{{ '/vendor/build/three.module.min.js' if integrated else 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js' }}",
+  "three/addons/": "{{ '/vendor/examples/jsm/' if integrated else 'https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/' }}"
+}}
+</script>
+{% block head %}{% endblock %}
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="/">{{ site_name }}</a>
+    <nav aria-label="main">
+      {% set p = request.url.path %}
+      <a href="{{ '/photo/meshy' if integrated else '/photo' }}" {% if p.startswith('/photo') %}aria-current="page"{% endif %}>{{ t('nav_photo') }}</a>
+      <a href="/sign" {% if p.startswith('/sign') %}aria-current="page"{% endif %}>{{ t('nav_sign') }}</a>
+      <a href="/upload" {% if p.startswith('/upload') %}aria-current="page"{% endif %}>{{ t('nav_upload') }}</a>
+      {% if material_picker %}<a href="/#materials">{{ t('materials') }}</a>{% endif %}
+    </nav>
+    <a class="lang" href="/lang/{{ 'ru' if lang == 'en' else 'en' }}">{{ t('lang_switch') }}</a>
+  </header>
+  <main>
+  {% block main %}{% endblock %}
+  </main>
+  <footer class="foot">
+    <span>{{ t('footer_note') }}</span>
+    {% if cfg.site.contact_telegram %}<a href="https://t.me/{{ cfg.site.contact_telegram.lstrip('@') }}">Telegram {{ cfg.site.contact_telegram }}</a>{% endif %}
+    {% if cfg.site.contact_email %}<a href="mailto:{{ cfg.site.contact_email }}">{{ cfg.site.contact_email }}</a>{% endif %}
+    <a href="/privacy">{{ t('privacy') }}</a>
+  </footer>
+</div>
+{% block scripts %}{% endblock %}
+</body>
+</html>

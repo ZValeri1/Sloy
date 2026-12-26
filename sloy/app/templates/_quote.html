@@ -1,0 +1,14 @@
+<div class="quote" id="quote" hidden>
+  <dl>
+    <dt>{{ t('size') }}</dt><dd id="q-size">—</dd>
+    <dt>{{ t('weight') }}</dt><dd id="q-grams">—</dd>
+    <dt>{{ t('print_time') }}</dt><dd id="q-hours">—</dd>
+  </dl>
+  <div class="total" aria-live="polite">
+    <small>{{ t('price_total') }}</small>
+    <b id="q-total">—</b>
+    <small id="q-unit"></small>
+  </div>
+  <p class="note">{{ t('price_note') }}</p>
+</div>
+<div class="alerts" id="alerts" aria-live="polite"></div>

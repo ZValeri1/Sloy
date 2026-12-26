@@ -1,0 +1,42 @@
+<section class="studio-hero" aria-labelledby="studio-title">
+  <div class="studio-copy">
+    {% if studio_theme %}
+      <h1 id="studio-title">{{ t('studio_title') }} <em>{{ t('studio_title_accent') }}</em></h1>
+    {% else %}
+      <h1 id="studio-title">{{ t('table_hero_title') }}</h1>
+    {% endif %}
+    <p>{{ t('table_hero_sub') }}</p>
+    <div class="studio-actions">
+      <a class="btn" href="/upload">{{ t('table_cta_stl') }}</a>
+      <a class="btn ghost" href="{{ '/photo/meshy' if integrated else '/photo' }}">{{ t('table_cta_photo') }}</a>
+    </div>
+    <a class="studio-materials" href="/#materials">{{ t('table_cta_materials') }} <span aria-hidden="true">↓</span></a>
+  </div>
+  <section class="print-table" aria-labelledby="print-table-title">
+    <div class="table-top">
+      <h2 id="print-table-title">{{ t('table_title') }}</h2>
+      <label class="table-material">
+        <span class="sr">{{ t('material') }}</span>
+        <select id="table-material-value" disabled>
+          {% for material in materials %}<option value="{{ material }}">{{ material }}</option>{% endfor %}
+        </select>
+      </label>
+    </div>
+    <div id="table-viewport" class="table-viewport" data-model-label="{{ t('table_model') }}">
+      <p class="table-placeholder" id="table-placeholder" aria-live="polite">{{ t('table_loading') }}</p>
+      <noscript><p class="table-placeholder">{{ t('table_unavailable') }}</p></noscript>
+    </div>
+    <div class="table-controls" id="table-controls" data-unavailable="{{ t('table_unavailable') }}" hidden>
+      <div class="table-layer-label">
+        <label for="table-layer">{{ t('table_layers') }}</label>
+        <output for="table-layer" id="table-layer-value"></output>
+      </div>
+      <input id="table-layer" type="range" min="0" max="1" value="1"
+             data-layer-label="{{ t('table_layer_number', layer='{layer}', total='{total}') }}">
+      <div class="table-view-tools">
+        <span id="table-view-help">{{ t('table_controls_hint') }}</span>
+        <button type="button" class="table-reset" id="table-reset">{{ t('table_reset') }}</button>
+      </div>
+    </div>
+  </section>
+</section>

@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block title %}Заказ №{{ order.id }} — {{ site_name }}{% endblock %}
+{% set st_ru = {'new':'Новый','confirmed':'Подтверждён','printing':'Печатается','shipped':'Отправлен','done':'Получен','cancelled':'Отменён'} %}
+{% block main %}
+<p style="margin-top:24px"><a href="/admin">← Все заказы</a></p>
+<h1 class="page-title" style="margin-top:8px">Заказ №{{ order.id }}</h1>
+<div class="work">
+  <div>
+    <dl class="kv">
+      <dt>Создан</dt><dd>{{ order.created.replace('T', ' ') }}</dd>
+      <dt>Тип</dt><dd>{{ order.kind }}</dd>
+      <dt>Количество</dt><dd>{{ order.quantity }}</dd>
+      {% if order.params.material %}<dt>Материал печати</dt><dd>{{ order.params.material }}</dd>{% endif %}
+      {% if order.kind == 'sign' %}
+        {% set s = order.params.sign %}
+        <dt>Надпись</dt><dd>«{{ s.line1 }}»{% if s.line2 %} / «{{ s.line2 }}»{% endif %}</dd>
+        <dt>Параметры</dt><dd>{{ s.kind }}, {{ s.shape }}, {{ s.style }}, буквы {{ s.letter_mm }} мм, рамка {{ s.border_mm }} мм</dd>
+        <dt>Цвета</dt><dd>{% for part, name in order.params.colors_named.items() %}{{ part }}: {{ name }}{% if not loop.last %}, {% endif %}{% endfor %}</dd>
+      {% elif order.kind == 'figurine' %}
+        <dt>Высота</dt><dd>{{ order.params.height_mm }} мм</dd>
+        <dt>Цвет</dt><dd>{{ order.params.color_name }}</dd>
+      {% else %}
+        <dt>Файл</dt><dd>{{ order.params.filename }}, масштаб {{ order.params.scale_pct }} %{% if not order.params.watertight %} — <b>не замкнута, проверить</b>{% endif %}</dd>
+        <dt>Цвет</dt><dd>{{ order.params.color_name }}</dd>
+      {% endif %}
+      <dt>Оценка</dt><dd>{{ order.estimate.total|int }} ₽ · {{ order.estimate.grams }} г/шт · {{ order.estimate.hours }} ч всего · смен цвета {{ order.estimate.color_changes }}</dd>
+      {% if margin %}<dt>Пластик (себест.)</dt><dd>≈ {{ margin.material }} ₽ при цене {{ margin.price|int }} ₽</dd>{% endif %}
+      <dt>Клиент</dt><dd>{{ order.name or '—' }}</dd>
+      <dt>Телефон</dt><dd>{% if order.phone %}<a href="tel:{{ order.phone }}">{{ order.phone }}</a>{% else %}—{% endif %}</dd>
+      <dt>Почта</dt><dd>{% if order.email %}<a href="mailto:{{ order.email }}">{{ order.email }}</a>{% else %}—{% endif %}</dd>
+      <dt>Telegram</dt><dd>{{ order.telegram or '—' }}</dd>
+      <dt>Доставка</dt><dd>{{ order.delivery_service }} {{ order.delivery_city or '' }} {{ order.delivery_point or '' }}</dd>
+      <dt>Комментарий</dt><dd>{{ order.comment or '—' }}</dd>
+      <dt>Страница клиента</dt><dd><a href="/o/{{ order.token }}">/o/{{ order.token }}</a></dd>
+    </dl>
+    <h2 style="font:600 20px/1.2 var(--display);margin:28px 0 12px">Файлы для печати</h2>
+    <ul>{% for f in files %}<li><a href="/admin/file/{{ order.id }}/{{ f }}">{{ f }}</a></li>{% endfor %}</ul>
+    {% if order.kind == 'sign' %}<p class="hint">model.3mf — каждая часть отдельным объектом: при импорте в слайсер согласитесь «загрузить как один объект из нескольких частей» и назначьте пруток каждой части.</p>{% endif %}
+  </div>
+  <form method="post" class="stage">
+    <div class="field">
+      <label for="status">Статус</label>
+      <select id="status" name="status">{% for s in statuses %}<option value="{{ s }}" {% if s == order.status %}selected{% endif %}>{{ st_ru[s] }}</option>{% endfor %}</select>
+    </div>
+    <div class="field">
+      <label for="final_price">Подтверждённая цена, ₽</label>
+      <input id="final_price" name="final_price" type="number" step="10" value="{{ order.final_price|int if order.final_price else '' }}" placeholder="{{ order.estimate.total|int }}">
+      <p class="hint">Клиент увидит её на странице заказа вместо оценки.</p>
+    </div>
+    <div class="field"><label for="admin_note">Заметка (видна только вам)</label><textarea id="admin_note" name="admin_note">{{ order.admin_note or '' }}</textarea></div>
+    <button class="btn" type="submit">Сохранить</button>
+  </form>
+</div>
+{% endblock %}

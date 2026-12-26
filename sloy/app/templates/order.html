@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}{{ t('order_page_title', id=order.id) }} — {{ site_name }}{% endblock %}
+{% block main %}
+<h1 class="page-title">{{ t('order_page_title', id=order.id) }}</h1>
+{% if fresh %}<div class="alert ok prose">{{ t('order_thanks') }}</div>{% endif %}
+<section class="section" style="border-top:0;padding-top:12px">
+  <h2>{{ t('status') }}</h2>
+  {% if order.status == 'cancelled' %}
+    <p>{{ t('st_cancelled') }}</p>
+  {% else %}
+    {% set idx = statuses.index(order.status) %}
+    <ol class="timeline">
+      {% for s in statuses if s != 'cancelled' %}
+      <li class="{{ 'done' if loop.index0 <= idx else '' }}">{{ t('st_' ~ s) }}</li>
+      {% endfor %}
+    </ol>
+  {% endif %}
+  <dl class="kv">
+    {% set kinds = {'sign': t('nav_sign'), 'figurine': t('nav_photo'), 'upload': t('nav_upload')} %}
+    <dt>{{ t('kind') }}</dt><dd>{{ kinds[order.kind] }}</dd>
+    {% if order.kind == 'sign' %}
+      <dt>{{ t('line1') }}</dt><dd>{{ order.params.sign.line1 }}{% if order.params.sign.line2 %} / {{ order.params.sign.line2 }}{% endif %}</dd>
+    {% endif %}
+    {% if order.params.color_name %}
+      <dt>{{ t('photo_color') }}</dt><dd>{{ order.params.color_name }}</dd>
+    {% endif %}
+    {% if order.params.material %}
+      <dt>{{ t('material') }}</dt><dd>{{ order.params.material }}</dd>
+    {% endif %}
+    <dt>{{ t('quantity') }}</dt><dd>{{ order.quantity }}</dd>
+    {% if order.final_price %}
+      <dt>{{ t('final_price') }}</dt><dd><b>{{ order.final_price|int }} ₽</b></dd>
+    {% else %}
+      <dt>{{ t('est_price') }}</dt><dd>{{ order.estimate.total|int }} ₽</dd>
+    {% endif %}
+    <dt>{{ t('delivery') }}</dt><dd>{% for s in cfg.delivery.services if s.id == order.delivery_service %}{{ s.en if lang == 'en' else s.ru }}{% endfor %}{% if order.delivery_city %}, {{ order.delivery_city }}{% endif %}{% if order.delivery_point %}, {{ order.delivery_point }}{% endif %}</dd>
+  </dl>
+</section>
+{% endblock %}

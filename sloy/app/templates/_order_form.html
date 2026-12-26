@@ -1,0 +1,29 @@
+<form class="order-form" id="order-form" hidden novalidate>
+  {% if material_picker %}
+    {% include "_materials.html" %}
+    <p class="hint material-quote">{{ t('material_quote') }}</p>
+  {% endif %}
+  <h2>{{ t('order_title') }}</h2>
+  <div class="field"><label for="o-name">{{ t('name') }}</label><input id="o-name" name="name" type="text" autocomplete="name"></div>
+  <div class="row2">
+    <div class="field"><label for="o-phone">{{ t('phone') }}</label><input id="o-phone" name="phone" type="tel" autocomplete="tel" inputmode="tel"></div>
+    <div class="field"><label for="o-email">{{ t('email') }}</label><input id="o-email" name="email" type="email" autocomplete="email"></div>
+  </div>
+  <p class="hint" style="margin-top:-10px;margin-bottom:18px">{{ t('contact_hint') }}</p>
+  <div class="field"><label for="o-tg">{{ t('telegram') }}</label><input id="o-tg" name="telegram" type="text" placeholder="@username"></div>
+  <div class="field">
+    <label for="o-delivery">{{ t('delivery') }}</label>
+    <select id="o-delivery" name="delivery_service">
+      {% for s in cfg.delivery.services %}<option value="{{ s.id }}">{{ s.en if lang == 'en' else s.ru }}</option>{% endfor %}
+    </select>
+    <p class="hint">{{ cfg.delivery.note_en if lang == 'en' else cfg.delivery.note_ru }}</p>
+  </div>
+  <div class="row2" id="o-addr">
+    <div class="field"><label for="o-city">{{ t('city') }}</label><input id="o-city" name="delivery_city" type="text" autocomplete="address-level2"></div>
+    <div class="field"><label for="o-point">{{ t('point') }}</label><input id="o-point" name="delivery_point" type="text"></div>
+  </div>
+  <div class="field"><label for="o-comment">{{ t('comment') }}</label><textarea id="o-comment" name="comment"></textarea></div>
+  <div class="field"><label class="check"><input type="checkbox" name="consent" id="o-consent"> <span>{{ t('consent') }} (<a href="/privacy" target="_blank">{{ t('privacy')|lower }}</a>)</span></label></div>
+  <div class="alerts" id="order-alerts" aria-live="polite"></div>
+  <button class="btn" type="submit" id="o-submit">{{ t('send_order') }}</button>
+</form>

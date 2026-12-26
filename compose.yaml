@@ -1,0 +1,26 @@
+name: sloy-spring
+services:
+  sloy:
+    image: sloy-spring:local
+    build:
+      context: .
+      target: ${SLOY_DOCKER_BUILD_TARGET:-runtime-source}
+    ports:
+      - "127.0.0.1:${SLOY_DOCKER_PORT:-8082}:8080"
+    environment:
+      SLOY_MESHY_ENABLED: "true"
+      MESHY_API_KEY_FILE: /run/sloy/meshy-key
+    volumes:
+      - workshop:/var/lib/sloy
+    tmpfs:
+      - /run/sloy:uid=10001,gid=10001,mode=0700
+    healthcheck:
+      test: ["CMD", "python3", "-c", "from urllib.request import urlopen; urlopen('http://127.0.0.1:8080/api/config', timeout=3).close()"]
+      interval: 15s
+      timeout: 5s
+      start_period: 20s
+      retries: 3
+    restart: unless-stopped
+
+volumes:
+  workshop:

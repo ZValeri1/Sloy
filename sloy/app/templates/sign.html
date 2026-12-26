@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}{{ t('sign_title') }} — {{ site_name }}{% endblock %}
+{% macro swatch_row(part, label, default) %}
+<div class="color-row" data-color-row="{{ part }}">
+  <span>{{ label }}</span>
+  <div class="swatches" role="radiogroup" aria-label="{{ label }}">
+    {% for f in filaments %}
+    <input type="radio" id="c-{{ part }}-{{ f.id }}" name="c-{{ part }}" value="{{ f.id }}" {% if f.id == default %}checked{% endif %}>
+    <label for="c-{{ part }}-{{ f.id }}" style="background: {{ f.hex }}" title="{{ f.en if lang == 'en' else f.ru }}"><span class="sr">{{ f.en if lang == 'en' else f.ru }}</span></label>
+    {% endfor %}
+  </div>
+</div>
+{% endmacro %}
+{% block main %}
+<h1 class="page-title">{{ t('sign_title') }}</h1>
+<div class="work">
+  <div>
+    <form id="sign-form" autocomplete="off">
+      <div class="field">
+        <span id="kind-l" style="display:block;font-weight:500;margin-bottom:6px">{{ t('kind') }}</span>
+        <div class="seg" role="radiogroup" aria-labelledby="kind-l">
+          <input type="radio" id="k-keychain" name="kind" value="keychain" checked><label for="k-keychain">{{ t('kind_keychain') }}</label>
+          <input type="radio" id="k-sign" name="kind" value="sign"><label for="k-sign">{{ t('kind_sign') }}</label>
+        </div>
+      </div>
+      <div class="field"><label for="line1">{{ t('line1') }}</label><input id="line1" name="line1" type="text" maxlength="40" value="{{ 'Anna' if lang == 'en' else 'Аня' }}"></div>
+      <div class="field"><label for="line2">{{ t('line2') }}</label><input id="line2" name="line2" type="text" maxlength="40"></div>
+      <div class="row2">
+        <div class="field">
+          <label for="font">{{ t('font') }}</label>
+          <select id="font" name="font">{% for f in fonts %}<option value="{{ f.id }}">{{ f.label }}</option>{% endfor %}</select>
+        </div>
+        <div class="field">
+          <label for="letter_mm">{{ t('letter_mm') }}: <output id="letter_mm_o">7</output></label>
+          <input id="letter_mm" name="letter_mm" type="range" min="4" max="30" step="0.5" value="7">
+        </div>
+      </div>
+      <div class="field">
+        <span id="shape-l" style="display:block;font-weight:500;margin-bottom:6px">{{ t('shape') }}</span>
+        <div class="seg" role="radiogroup" aria-labelledby="shape-l">
+          <input type="radio" id="s-rounded" name="shape" value="rounded" checked><label for="s-rounded">{{ t('shape_rounded') }}</label>
+          <input type="radio" id="s-rect" name="shape" value="rect"><label for="s-rect">{{ t('shape_rect') }}</label>
+          <input type="radio" id="s-pill" name="shape" value="pill"><label for="s-pill">{{ t('shape_pill') }}</label>
+        </div>
+      </div>
+      <div class="field">
+        <span id="style-l" style="display:block;font-weight:500;margin-bottom:6px">{{ t('style') }}</span>
+        <div class="seg" role="radiogroup" aria-labelledby="style-l">
+          <input type="radio" id="st-raised" name="style" value="raised" checked><label for="st-raised">{{ t('style_raised') }}</label>
+          <input type="radio" id="st-flush" name="style" value="flush"><label for="st-flush">{{ t('style_flush') }}</label>
+        </div>
+      </div>
+      <div class="field">
+        <label for="border_mm">{{ t('border_mm') }}: <output id="border_mm_o">0</output></label>
+        <input id="border_mm" name="border_mm" type="range" min="0" max="4" step="0.2" value="0">
+      </div>
+      <fieldset class="field" style="border:0;padding:0;margin:0 0 18px">
+        <legend style="font-weight:500;margin-bottom:8px">{{ t('colors') }}</legend>
+        {{ swatch_row('base', t('color_base'), 'white') }}
+        {{ swatch_row('text', t('color_text'), 'black') }}
+        {{ swatch_row('text2', t('color_text2'), 'blue') }}
+        {{ swatch_row('border', t('color_border'), 'blue') }}
+        <p class="hint">{{ js_strings.colors_hint }}</p>
+      </fieldset>
+      <div class="field" style="max-width: 12em"><label for="qty">{{ t('quantity') }}</label><input id="qty" name="quantity" type="number" min="1" max="500" value="1"></div>
+    </form>
+    {% include "_order_form.html" %}
+  </div>
+  <div class="stage">
+    <div class="viewer" id="viewer"><div class="msg" id="viewer-msg" hidden></div></div>
+    {% include "_quote.html" %}
+    <p style="margin-top:18px"><button class="btn" id="to-order" type="button">{{ t('to_order') }}</button></p>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>window.STR = {{ js_strings|tojson }};</script>
+<script type="module" src="/static/sign.js?v=2"></script>
+{% endblock %}

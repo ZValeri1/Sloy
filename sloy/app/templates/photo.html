@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}{{ t('photo_title') }} — {{ site_name }}{% endblock %}
+{% block main %}
+<h1 class="page-title">{{ t('photo_title') }}</h1>
+{% if integrated %}
+<p class="prose">{{ 'Генерация локальным воркером.' if lang == 'ru' else 'Generation with the local worker.' }}
+  <a href="/photo/meshy">{{ 'Открыть Meshy' if lang == 'ru' else 'Open Meshy' }}</a>
+</p>
+{% endif %}
+<div class="work">
+  <div>
+    <form id="photo-form">
+      <p class="prose" style="margin-top:0">{{ t('photo_tips') }}</p>
+      <label class="dropzone" id="drop" for="photo">
+        <img id="photo-preview" alt="" hidden>
+        <span class="btn ghost" id="pick-label">{{ t('photo_pick') }}</span>
+        <input id="photo" name="photo" type="file" accept="image/*" class="sr">
+      </label>
+      <p style="margin-top:16px"><button class="btn" id="start" type="submit" disabled>{{ t('photo_start') }}</button></p>
+    </form>
+    <div id="opts" hidden>
+      <div class="row2">
+        <div class="field">
+          <label for="height">{{ t('photo_height') }}</label>
+          <select id="height">{% for h in heights %}<option value="{{ h }}" {% if h == default_h %}selected{% endif %}>{{ h }}</option>{% endfor %}</select>
+        </div>
+        <div class="field"><label for="qty">{{ t('quantity') }}</label><input id="qty" type="number" min="1" max="500" value="1"></div>
+      </div>
+      <fieldset class="field" style="border:0;padding:0;margin:0 0 18px">
+        <legend style="font-weight:500;margin-bottom:8px">{{ t('photo_color') }}</legend>
+        <div class="swatches" role="radiogroup">
+          {% for f in filaments %}
+          <input type="radio" id="pc-{{ f.id }}" name="color" value="{{ f.id }}" data-hex="{{ f.hex }}" {% if loop.first %}checked{% endif %}>
+          <label for="pc-{{ f.id }}" style="background: {{ f.hex }}" title="{{ f.en if lang == 'en' else f.ru }}"><span class="sr">{{ f.en if lang == 'en' else f.ru }}</span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+      <p class="hint">{{ t('photo_link') }}: <a id="share" href="#"></a></p>
+    </div>
+    {% include "_order_form.html" %}
+  </div>
+  <div class="stage">
+    <div class="viewer" id="viewer"><div class="empty" id="empty">{{ t('photo_tips') }}</div><div class="msg" id="viewer-msg" hidden></div></div>
+    {% include "_quote.html" %}
+    <p style="margin-top:18px"><button class="btn" id="to-order" type="button" hidden>{{ t('to_order') }}</button></p>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>window.STR = {{ js_strings|tojson }}; window.JOB = {{ job_token|tojson }};</script>
+<script type="module" src="/static/photo.js?v=1"></script>
+{% endblock %}

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+{% block head %}
+{% if print_table %}
+<link rel="stylesheet" href="/static/print-table.css?v=3">
+<script type="module" src="/static/print-table.js?v=3"></script>
+{% endif %}
+{% endblock %}
+{% block main %}
+{% if print_table %}
+  {% include "_print_table.html" %}
+{% else %}
+<section class="hero">
+  <h1 class="layered">{{ t('hero_title') }}</h1>
+  <p>{{ t('hero_sub') }}</p>
+</section>
+{% endif %}
+
+<section class="section" aria-labelledby="paths-h">
+  <div class="paths-layout">
+    {% if studio_theme %}
+      <figure class="workshop-image">
+        <img src="/static/workshop-print.webp" width="1122" height="1402" loading="lazy"
+             alt="{{ t('workshop_alt') }}">
+        <figcaption>{{ t('workshop_caption') }}</figcaption>
+      </figure>
+    {% endif %}
+    <div>
+      <h2 id="paths-h">{{ t('paths_title') }}</h2>
+      <div class="paths">
+        <div class="path">
+          <span class="spool" style="background: var(--action, var(--cobalt))"></span>
+          <div><h3>{{ t('nav_photo') }}</h3>
+            <p>{{ ('Модель по фотографии с Meshy или локальным генератором.' if lang == 'ru' else 'Make a model from a photo with Meshy or the local generator.') if integrated else t('path_photo_d') }}</p></div>
+          <a class="btn" href="{{ '/photo/meshy' if integrated else '/photo' }}">{{ t('path_photo_btn') }}</a>
+        </div>
+        <div class="path">
+          <span class="spool" style="background: var(--ochre, var(--marigold))"></span>
+          <div><h3>{{ t('nav_sign') }}</h3><p>{{ t('path_sign_d') }}</p></div>
+          <a class="btn" href="/sign">{{ t('path_sign_btn') }}</a>
+        </div>
+        <div class="path">
+          <span class="spool" style="background: var(--moss, var(--mint))"></span>
+          <div><h3>{{ t('nav_upload') }}</h3><p>{{ t('path_upload_d') }}</p></div>
+          <a class="btn" href="/upload">{{ t('path_upload_btn') }}</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section order-steps" aria-labelledby="steps-h">
+  <h2 id="steps-h">{{ t('steps_title') }}</h2>
+  <ol class="steps" role="list">
+    <li>{{ t('step1') }}</li>
+    <li>{{ t('step2') }}</li>
+    <li>{{ t('step3') }}</li>
+    <li>{{ t('step4') }}</li>
+  </ol>
+</section>
+
+{% if material_picker %}
+<section class="section materials-section" id="materials" aria-labelledby="materials-title">
+  <h2 id="materials-title">{{ t('materials') }}</h2>
+  <p class="prose">{{ t('material_intro') }}</p>
+  {% include "_materials.html" %}
+</section>
+{% endif %}
+
+<section class="section" aria-labelledby="price-h">
+  <h2 id="price-h">{{ t('price_title') }}</h2>
+  {% set pc = cfg.pricing %}
+  <p class="prose">{{ t('price_text', setup=pc.setup_fee|int, ppg=pc.price_per_g|round(1), pph=pc.price_per_hour|int, cur=pc.currency) }}</p>
+</section>
+{% endblock %}

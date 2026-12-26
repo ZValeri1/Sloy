@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Фигурка по фото — Слой</title>
+  <link rel="stylesheet" href="/static/style.css?v=4">
+  <link rel="stylesheet" href="/prototype.css?v=3">
+  <script type="importmap">
+    {"imports":{"three":"/vendor/build/three.module.min.js","three/addons/":"/vendor/examples/jsm/"}}
+  </script>
+  <script type="module" src="/prototype.js"></script>
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="/">Слой</a>
+      <nav aria-label="Разделы сайта">
+        <a href="/photo/meshy" aria-current="page">Фигурка по фото</a>
+        <a href="/sign">Брелок или табличка</a>
+        <a href="/upload">Свой файл</a>
+        <a href="/#materials">Материалы</a>
+      </nav>
+    </header>
+    <main>
+      <div class="intro">
+        <h1 class="page-title">Фигурка по фото</h1>
+        <p>Посмотрите модель со всех сторон и скачайте STL для проверки в слайсере.</p>
+        <p><a href="/photo">Генерация локальным воркером</a></p>
+      </div>
+      <div class="prototype">
+        <form id="request" class="panel">
+          <label for="mode" class="field-title">Режим</label>
+          <select id="mode" disabled>
+            <option value="demo">Локальная демонстрация</option>
+            <option value="live" disabled>Генерация через Meshy</option>
+          </select>
+          <p id="mode-help" class="hint">В деморежиме используется готовая модель. Фото остаётся на компьютере.</p>
+          <label for="photo" class="field-title">Фото предмета</label>
+          <p class="hint" id="photo-help">JPG или PNG до 8 МБ. Выберите чёткое фото одного предмета на простом фоне.</p>
+          <input id="photo" name="photo" type="file" accept="image/jpeg,image/png,.jpg,.jpeg,.png" aria-describedby="photo-help">
+          <img id="photo-preview" alt="Выбранное фото" hidden>
+          <div class="actions">
+            <button type="submit" class="btn" id="start" disabled>Загрузить фото</button>
+            <button type="button" class="btn ghost" id="example">Запустить пример</button>
+          </div>
+        </form>
+        <section class="panel result" aria-labelledby="preview-title">
+          <h2 id="preview-title">3D-превью</h2>
+          <div id="viewport" class="viewport">
+            <div id="placeholder">Загрузите фото или запустите пример</div>
+          </div>
+          <div class="job-status" role="status" aria-live="polite">
+            <span id="status"></span>
+            <progress id="progress" max="100" aria-label="Готовность модели" hidden></progress>
+          </div>
+          <div id="preview-actions" class="actions" hidden>
+            <a class="btn" id="download" download>Скачать STL</a>
+            <button type="button" class="btn ghost" id="print">Заказать печать</button>
+            <button type="button" class="btn ghost" id="reset" hidden>Вернуть ракурс</button>
+          </div>
+          <p id="print-status" class="hint" role="status" hidden></p>
+          <p id="orbit-help" class="hint" hidden>Перетащите модель, чтобы повернуть. Прокрутите колёсико или сведите пальцы для изменения масштаба.</p>
+        </section>
+      </div>
+    </main>
+    <footer class="foot"><a href="/privacy">Политика конфиденциальности</a></footer>
+  </div>
+</body>
+</html>

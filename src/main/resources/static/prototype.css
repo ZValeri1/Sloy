@@ -1,0 +1,62 @@
+.intro { padding: clamp(32px, 6vw, 76px) 0 26px; }
+.intro .page-title { margin: 0; font-size: clamp(32px, 5vw, 54px); }
+.intro p { color: var(--muted); margin: 8px 0 0; }
+.prototype {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+  gap: 20px;
+  align-items: start;
+  padding-bottom: 48px;
+}
+.panel {
+  background: var(--surface);
+  padding: clamp(16px, 3vw, 28px);
+  border: 1px solid var(--line);
+  border-radius: var(--r-l);
+}
+.panel h2 { font-size: 20px; margin: 0 0 14px; }
+.field-title { display: block; font-weight: 650; }
+.panel select, .panel input {
+  display: block;
+  width: 100%;
+  font: inherit;
+  color: inherit;
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: var(--r-s);
+  padding: 10px;
+}
+.panel select { margin-top: 6px; }
+.panel .hint { margin: 8px 0 16px; }
+#photo-preview {
+  width: 100%;
+  height: 150px;
+  object-fit: contain;
+  background: var(--paper);
+  margin-top: 12px;
+  border-radius: var(--r-s);
+}
+.actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+.viewport {
+  display: grid;
+  place-items: center;
+  position: relative;
+  height: clamp(260px, 36vw, 400px);
+  overflow: hidden;
+  color: var(--muted);
+  text-align: center;
+  border: 1px solid var(--line);
+  border-radius: var(--r-s);
+  background: radial-gradient(circle, #bba78f 1px, transparent 1.5px) 0 0 / 18px 18px, var(--paper-2);
+}
+.viewport canvas { position: absolute; inset: 0; width: 100%; height: 100%; cursor: grab; }
+.viewport canvas:active { cursor: grabbing; }
+#placeholder { padding: 8px 14px; margin: 8px; border-radius: var(--r-s); background: var(--paper); }
+.job-status:not(:empty) { margin-top: 12px; }
+.job-status:has(#status:empty) { margin-top: 0; }
+.job-status progress { display: block; accent-color: var(--action); width: 100%; margin-top: 8px; }
+#status[data-error="true"] { color: var(--danger); }
+.result #orbit-help { margin-bottom: 0; }
+@media (max-width: 760px) {
+  .prototype { grid-template-columns: minmax(0, 1fr); }
+}

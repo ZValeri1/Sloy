@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}{{ t('upload_title') }} — {{ site_name }}{% endblock %}
+{% block main %}
+<h1 class="page-title">{{ t('upload_title') }}</h1>
+<div class="work">
+  <div>
+    <form id="up-form">
+      <label class="dropzone" id="drop" for="model">
+        <span class="btn ghost">{{ t('upload_pick') }}</span>
+        <span class="hint" id="fname">{{ t('upload_hint') }}</span>
+        <input id="model" name="model" type="file" accept=".stl,model/stl" class="sr">
+      </label>
+    </form>
+    <div id="opts" hidden>
+      <div class="row2" style="margin-top:18px">
+        <div class="field"><label for="scale">{{ t('scale') }}</label><input id="scale" type="number" min="10" max="1000" step="5" value="100"></div>
+        <div class="field"><label for="qty">{{ t('quantity') }}</label><input id="qty" type="number" min="1" max="500" value="1"></div>
+      </div>
+      <fieldset class="field" style="border:0;padding:0;margin:0 0 18px">
+        <legend style="font-weight:500;margin-bottom:8px">{{ t('photo_color') }}</legend>
+        <div class="swatches" role="radiogroup">
+          {% for f in filaments %}
+          <input type="radio" id="uc-{{ f.id }}" name="color" value="{{ f.id }}" data-hex="{{ f.hex }}" {% if loop.first %}checked{% endif %}>
+          <label for="uc-{{ f.id }}" style="background: {{ f.hex }}" title="{{ f.en if lang == 'en' else f.ru }}"><span class="sr">{{ f.en if lang == 'en' else f.ru }}</span></label>
+          {% endfor %}
+        </div>
+      </fieldset>
+    </div>
+    {% include "_order_form.html" %}
+  </div>
+  <div class="stage">
+    <div class="viewer" id="viewer"><div class="empty" id="empty">{{ t('upload_hint') }}</div></div>
+    {% include "_quote.html" %}
+    <p style="margin-top:18px"><button class="btn" id="to-order" type="button" hidden>{{ t('to_order') }}</button></p>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script>window.STR = {{ js_strings|tojson }}; window.UPLOAD = {{ upload_token|tojson }};</script>
+<script type="module" src="/static/upload.js?v=1"></script>
+{% endblock %}

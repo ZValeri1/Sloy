@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% block title %}Заказы — {{ site_name }}{% endblock %}
+{% set st_ru = {'new':'Новый','confirmed':'Подтверждён','printing':'Печатается','shipped':'Отправлен','done':'Получен','cancelled':'Отменён'} %}
+{% set kind_ru = {'sign':'Надпись','figurine':'По фото','upload':'Свой STL'} %}
+{% block main %}
+<h1 class="page-title">Заказы</h1>
+<p>
+  <a href="/admin" {% if not cur_status %}aria-current="page"{% endif %}>Все</a>
+  {% for s in statuses %} · <a href="/admin?status={{ s }}">{{ st_ru[s] }}</a>{% endfor %}
+</p>
+<div class="scroll-x">
+<table class="list">
+  <thead><tr><th>№</th><th>Когда</th><th>Статус</th><th>Что</th><th>Шт.</th><th>Цена</th><th>Клиент</th><th>Доставка</th></tr></thead>
+  <tbody>
+  {% for o in orders %}
+    <tr>
+      <td><a href="/admin/o/{{ o.id }}">{{ o.id }}</a></td>
+      <td>{{ o.created[:16].replace('T', ' ') }}</td>
+      <td><span class="pill {{ o.status }}">{{ st_ru[o.status] }}</span></td>
+      <td>{{ kind_ru[o.kind] }}{% if o.kind == 'sign' %}: «{{ o.params.sign.line1 }}»{% endif %}</td>
+      <td>{{ o.quantity }}</td>
+      <td>{{ (o.final_price or o.estimate.total)|int }} ₽{% if not o.final_price %} <small>(оценка)</small>{% endif %}</td>
+      <td>{{ o.name or '' }} {{ o.phone or '' }} {{ o.email or '' }}</td>
+      <td>{{ o.delivery_service }} {{ o.delivery_city or '' }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="8">Заказов пока нет. Когда клиент отправит форму, заказ появится здесь и придёт в Telegram.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+
+<section class="section" style="margin-top:32px">
+  <h2>Очередь генерации по фото</h2>
+  <div class="scroll-x">
+  <table class="list">
+    <thead><tr><th>Задача</th><th>Создана</th><th>Статус</th><th>Ошибка</th></tr></thead>
+    <tbody>
+    {% for j in jobs %}
+      <tr><td><a href="/photo/{{ j.token }}">{{ j.token }}</a></td><td>{{ j.created[:16].replace('T', ' ') }}</td>
+        <td><span class="pill {{ j.status }}">{{ j.status }}</span></td><td>{{ (j.error or '')[:120] }}</td></tr>
+    {% else %}
+      <tr><td colspan="4">Пусто. Чтобы задачи выполнялись, должен быть запущен воркер (run_worker.bat).</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  </div>
+</section>
+{% endblock %}

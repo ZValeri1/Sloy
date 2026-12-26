@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block main %}
+<h1 class="page-title">{{ t('privacy') }}</h1>
+<div class="prose">
+{# ЧЕРНОВИК. Перед запуском для реальных клиентов допишите ФИО / статус
+   (самозанятый, ИП), контакты и проверьте текст на соответствие 152-ФЗ. #}
+{% if lang == 'en' %}
+  <p>We collect only what is needed to make and deliver your order: your name, phone number or email, Telegram username, delivery city and pickup point, and the files or photos you upload.</p>
+  <p>We use this data only to contact you about the order and to ship it. We don't pass it on to anyone except the delivery service you chose.</p>
+  <p>We keep order data for as long as needed to fulfil the order and handle any questions about it. To have your data deleted, write to us using the contacts at the bottom of the page.</p>
+{% else %}
+  <p>Мы собираем только то, что нужно для изготовления и доставки заказа: имя, телефон или почту, ник в Telegram, город и пункт выдачи, а также файлы и фотографии, которые вы загружаете.</p>
+  <p>Эти данные используются только для связи по заказу и для отправки. Мы никому их не передаём, кроме выбранной вами службы доставки.</p>
+  <p>Данные заказа хранятся, пока это нужно для его выполнения и ответов на вопросы по нему. Чтобы удалить свои данные, напишите нам по контактам внизу страницы.</p>
+{% endif %}
+{% if integrated %}
+  <p>{{ 'В режиме генерации Meshy выбранное для него фото передаётся в Meshy для построения модели.' if lang == 'ru' else 'When you use Meshy generation, the selected photo is sent to Meshy to build the model.' }}</p>
+{% endif %}
+</div>
+{% endblock %}
