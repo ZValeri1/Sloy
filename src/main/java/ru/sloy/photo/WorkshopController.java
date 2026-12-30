@@ -17,6 +17,7 @@ import java.io.IOException;
 import java.net.URI;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.Executors;
 
@@ -65,11 +66,12 @@ class WorkshopController {
     }
 
     @GetMapping("/api/gallery/ninja-bust")
-    JsonNode galleryQuote(@RequestParam(name = "height_mm") double height) {
-        if (!Double.isFinite(height)) {
-            throw new Workshop.Problem(400, "Проверьте размер модели.");
+    JsonNode galleryQuote(@RequestParam Map<String, String> params) {
+        if (params.containsKey("x_mm") || params.containsKey("y_mm") || params.containsKey("z_mm")) {
+            return workshop.call("gallery_model", Map.of("dimensions", List.of(
+                    params.getOrDefault("x_mm", ""), params.getOrDefault("y_mm", ""), params.getOrDefault("z_mm", ""))));
         }
-        return workshop.call("gallery_model", Map.of("height", height));
+        return workshop.call("gallery_model", Map.of("height", params.getOrDefault("height_mm", "150")));
     }
 
     @GetMapping("/lang/{language:ru|en}")

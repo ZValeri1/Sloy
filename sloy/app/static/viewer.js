@@ -95,6 +95,6 @@ export function createViewer(el) {
     requestAnimationFrame(loop);
   })();
 
-  return { show, setColor, setScale: scale => group.scale.setScalar(scale) };
+  return { show, setColor, setScale: (x, y = x, z = x) => group.scale.set(x, y, z) };
 }
 

@@ -41,14 +41,18 @@
           </div>
         </div>
         <div class="gallery-size-controls" id="gallery-size-controls" data-height="{{ bust_height }}"
-             data-invalid="{{ t('gallery_size_invalid') }}">
-          <p>{{ t('gallery_linked_sizes') }}</p>
+             data-invalid="{{ t('gallery_size_invalid') }}" data-too-large="{{ t('gallery_size_too_large') }}">
+          <label class="gallery-proportions">
+            <input id="gallery-proportions" type="checkbox" checked disabled>
+            {{ t('gallery_linked_sizes') }}
+          </label>
           <div class="gallery-size-inputs">
             <label>X · {{ t('gallery_x') }} <input inputmode="decimal" type="number" step="0.1" min="0.1" disabled></label>
             <label>Y · {{ t('gallery_y') }} <input inputmode="decimal" type="number" step="0.1" min="0.1" disabled></label>
             <label>Z · {{ t('gallery_z') }} <input inputmode="decimal" type="number" step="0.1" min="0.1" disabled></label>
           </div>
           <p class="hint" id="gallery-size-status" role="status"></p>
+          <button type="button" class="btn ghost" id="gallery-size-reset" disabled>{{ t('gallery_reset_size') }}</button>
           <a class="btn" id="gallery-continue" href="/gallery/ninja-bust" hidden>{{ t('gallery_continue') }}</a>
         </div>
       </div>

@@ -69,27 +69,57 @@ def _ninja_bust_stats(source_mtime: int, source_size: int) -> dict:
     return {"size_mm": stats.size_mm, "volume_mm3": stats.volume_mm3, "area_mm2": stats.area_mm2}
 
 
-def gallery_model(height, quantity=1) -> dict:
+def _gallery_length(value) -> float:
+    if isinstance(value, bool):
+        raise InputError(400, "Введите размеры модели в миллиметрах.")
     try:
-        height = float(height)
+        length = float(value)
     except (ValueError, TypeError) as exc:
-        raise InputError(400, "Введите высоту модели в миллиметрах.") from exc
-    if not math.isfinite(height) or height < 0.1:
-        raise InputError(400, "Введите положительную высоту модели.")
-    height = round(height, 1)
+        raise InputError(400, "Введите размеры модели в миллиметрах.") from exc
+    if not math.isfinite(length) or length < 0.1:
+        raise InputError(400, "Размеры модели должны быть положительными.")
+    return length
+
+
+@lru_cache(maxsize=8)
+def _scaled_ninja_bust_stats(source_mtime: int, source_size: int, ratios: tuple[float, ...]) -> dict:
+    tris = read_stl(NINJA_BUST_SOURCE.read_bytes())
+    tris *= ratios
+    stats = mesh_stats(tris, check=False)
+    return {"size_mm": stats.size_mm, "volume_mm3": stats.volume_mm3, "area_mm2": stats.area_mm2}
+
+
+def gallery_model(height=NINJA_BUST_HEIGHT_MM, quantity=1, dimensions=None) -> dict:
+    if dimensions is None:
+        height = _gallery_length(height)
+    elif not isinstance(dimensions, (list, tuple)) or len(dimensions) != 3:
+        raise InputError(400, "Укажите ширину, глубину и высоту модели.")
+    else:
+        dimensions = [_gallery_length(value) for value in dimensions]
     if not NINJA_BUST_SOURCE.is_file():
         raise InputError(404, "Модель бюста недоступна.")
     source = NINJA_BUST_SOURCE.stat()
     stats = _ninja_bust_stats(source.st_mtime_ns, source.st_size)
     size = stats["size_mm"]
-    max_scale = min(bed / axis for axis, bed in zip(sorted(size), sorted(CFG["printer"]["bed_mm"])))
-    max_height = math.floor(max_scale * size[2] * 10) / 10
-    if height > max_height:
+    bed = CFG["printer"]["bed_mm"]
+    if dimensions is None:
+        fitted = [axis * (height / size[2]) for axis in size]
+    else:
+        fitted = dimensions
+    if fitted[2] > bed[2] or any(axis > limit for axis, limit in zip(sorted(fitted[:2]), sorted(bed[:2]))):
         raise InputError(400, "Модель не помещается на печатный стол.")
-    scale = height / size[2]
-    return {"id": NINJA_BUST, "height_mm": height, "source_size_mm": size,
-            "max_height_mm": max_height, "scale": scale,
-            "estimate": stats_quote(stats, scale, clamp_qty(quantity))}
+    rounded = [round(axis, 1) for axis in fitted]
+    if min(rounded) < 0.1:
+        raise InputError(400, "Минимальный размер по каждой оси — 0,1 мм.")
+    scale = rounded[2] / size[2]
+    ratios = (scale,) * 3 if dimensions is None else tuple(axis / original for axis, original in zip(rounded, size))
+    if dimensions is None:
+        estimate = stats_quote(stats, scale, clamp_qty(quantity))
+    else:
+        scaled = _scaled_ninja_bust_stats(source.st_mtime_ns, source.st_size, ratios)
+        estimate = stats_quote(scaled, 1, clamp_qty(quantity))
+    return {"id": NINJA_BUST, "height_mm": rounded[2], "source_size_mm": size,
+            "bed_mm": bed, "scale": scale, "scale_xyz": ratios, "estimate": estimate}
 
 
 def clamp_qty(v) -> int:
@@ -214,10 +244,10 @@ def _prepare_order(data: dict) -> tuple[str, dict, int, dict, list[tuple[str, by
     elif kind == "gallery":
         if data.get("model") != NINJA_BUST:
             raise InputError(404, "Модель бюста недоступна.")
-        model = gallery_model(data.get("height_mm"), qty)
+        model = gallery_model(data.get("height_mm"), qty, data.get("size_mm"))
         est = model["estimate"]
         tris = read_stl(NINJA_BUST_SOURCE.read_bytes())
-        tris *= model["scale"]
+        tris *= model["scale_xyz"]
         files.append(("model.stl", write_stl(drop_to_bed(tris))))
         params = {"model": model["id"], "height_mm": model["height_mm"], "size_mm": est["size_mm"]}
     elif kind == "upload":
