@@ -58,6 +58,20 @@ class WorkshopController {
         return response.body(view.path("html").asText());
     }
 
+    @GetMapping("/gallery/ninja-bust")
+    ResponseEntity<String> galleryOrder(HttpServletRequest request,
+                                         @CookieValue(name = "lang", defaultValue = "ru") String lang) {
+        return page("gallery_order", "", request, lang);
+    }
+
+    @GetMapping("/api/gallery/ninja-bust")
+    JsonNode galleryQuote(@RequestParam(name = "height_mm") double height) {
+        if (!Double.isFinite(height)) {
+            throw new Workshop.Problem(400, "Проверьте размер модели.");
+        }
+        return workshop.call("gallery_model", Map.of("height", height));
+    }
+
     @GetMapping("/lang/{language:ru|en}")
     ResponseEntity<Void> switchLanguage(@PathVariable String language, HttpServletRequest request) {
         String path = "/";

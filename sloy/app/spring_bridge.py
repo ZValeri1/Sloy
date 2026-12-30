@@ -18,8 +18,9 @@ from PIL import Image
 from . import db
 from .config import CFG
 from .i18n import js_strings, t
-from .operations import (MATERIALS, MODELS, PREVIEWS, UPLOADS, InputError, _clean, _ingest_stl,
-                         _prepare_order, _sign_preview, check_token, clamp_qty, stats_quote)
+from .operations import (MATERIALS, MODELS, NINJA_BUST_HEIGHT_MM, NINJA_BUST_SOURCE, PREVIEWS, UPLOADS,
+                         InputError, _clean, _ingest_stl, _prepare_order, _sign_preview, check_token,
+                         clamp_qty, gallery_model, stats_quote)
 from .sign import available_fonts
 from worker.generators.relief import Generator
 from worker.worker import process as generate_photo
@@ -42,6 +43,10 @@ def render(name, lang, path, **context):
 
 def page(name, lang, path, token="", fresh=False):
     context = {}
+    if name in ("index", "gallery_order"):
+        context.update(ninja_bust_available=NINJA_BUST_SOURCE.is_file(), bust_height=NINJA_BUST_HEIGHT_MM)
+    if name == "gallery_order" and not context["ninja_bust_available"]:
+        return {"status": 404, "html": render("notfound", lang, path)}
     if name == "sign":
         strings = js_strings(lang, ["warn_thin_strokes", "warn_too_big", "warn_empty_text",
                                     "updating", "per_piece", "colors_hint"])
@@ -204,7 +209,8 @@ def admin(action, auth, oid=0, status="", name="", fields=None):
 
 
 OPERATIONS = {"page": page, "ingest": ingest, "generate": generate, "estimate": estimate,
-              "file": file, "order": order, "preview": _sign_preview, "admin": admin, "ping": lambda: {}}
+              "file": file, "order": order, "gallery_model": gallery_model,
+              "preview": _sign_preview, "admin": admin, "ping": lambda: {}}
 
 
 if __name__ == "__main__":

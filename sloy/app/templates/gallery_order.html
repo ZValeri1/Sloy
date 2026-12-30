@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}{{ t('gallery_bust_title') }} — {{ site_name }}{% endblock %}
+{% block main %}
+<h1 class="page-title">{{ t('gallery_bust_title') }}</h1>
+<div class="work">
+  <div>
+    <p><a href="/#gallery">{{ t('gallery_back') }}</a></p>
+    {% include "_order_form.html" %}
+  </div>
+  <div class="stage" id="gallery-order" data-height="{{ bust_height }}"
+       data-per-piece="{{ t('per_piece') }}" data-error="{{ t('gallery_size_error') }}"
+       data-order-error="{{ t('gallery_order_error') }}">
+    {% include "_quote.html" %}
+    <button class="btn" type="button" id="to-order" hidden>{{ t('to_order') }}</button>
+  </div>
+</div>
+{% endblock %}
+{% block scripts %}
+<script type="module" src="/static/gallery-order.js?v=1"></script>
+{% endblock %}

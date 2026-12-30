@@ -42,6 +42,7 @@ export function createViewer(el) {
 
   function resize() {
     const w = el.clientWidth, h = el.clientHeight;
+    if (!w || !h) return;
     renderer.setSize(w, h, false);
     renderer.domElement.style.width = '100%';
     renderer.domElement.style.height = '100%';
@@ -65,22 +66,20 @@ export function createViewer(el) {
   }
 
   // models: [{url, color}]
-  async function show(models, { force = false } = {}) {
+  async function show(models, { force = false, scale = 1 } = {}) {
     const my = ++token;
     const geoms = await Promise.all(models.map(m => loader.loadAsync(m.url)));
     if (my !== token) return;                       // пришёл более новый запрос
     group.clear();
-    const box = new THREE.Box3();
+    group.scale.setScalar(scale);
     geoms.forEach((g, i) => {
       g.computeVertexNormals();
       const mesh = new THREE.Mesh(g, new THREE.MeshStandardMaterial({
         color: models[i].color || '#F4F5F7', roughness: 0.55, metalness: 0.0, flatShading: true,
       }));
       group.add(mesh);
-      g.computeBoundingBox();
-      box.union(g.boundingBox);
     });
-    fit(box, force);
+    fit(new THREE.Box3().setFromObject(group), force);
   }
 
   function setColor(i, color) {
@@ -89,11 +88,13 @@ export function createViewer(el) {
   }
 
   (function loop() {
-    controls.update();
-    renderer.render(scene, camera);
+    if (el.clientWidth && el.clientHeight) {
+      controls.update();
+      renderer.render(scene, camera);
+    }
     requestAnimationFrame(loop);
   })();
 
-  return { show, setColor };
+  return { show, setColor, setScale: scale => group.scale.setScalar(scale) };
 }
 

@@ -10,8 +10,10 @@ services:
     environment:
       SLOY_MESHY_ENABLED: "true"
       MESHY_API_KEY_FILE: /run/sloy/meshy-key
+      SLOY_GALLERY_DIR: /var/lib/sloy-gallery
     volumes:
       - workshop:/var/lib/sloy
+      - "${SLOY_GALLERY_DIR:-./Примеры}:/var/lib/sloy-gallery:ro"
     tmpfs:
       - /run/sloy:uid=10001,gid=10001,mode=0700
     healthcheck:

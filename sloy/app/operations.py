@@ -3,14 +3,17 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
+import os
 import re
 import secrets
+from functools import lru_cache
 from pathlib import Path
 
 import numpy as np
 
 from . import db
-from .config import CFG, DATA, filament_by_hex, filament_by_id
+from .config import CFG, DATA, ROOT, filament_by_hex, filament_by_id
 from .mesh import drop_to_bed, mesh_stats, read_stl, write_3mf, write_stl
 from .pricing import color_changes, grams_from_geometry, price
 from .sign import PART_NAMES, SignParams, available_fonts, build_sign
@@ -20,6 +23,11 @@ MODELS = DATA / "models"
 UPLOADS = DATA / "uploads"
 TOKEN_RE = re.compile(r"^[A-Za-z0-9_\-]{6,40}$")
 MATERIALS = ("PLA", "PETG", "TPU", "ABS")
+NINJA_BUST = "ninja-bust"
+NINJA_BUST_HEIGHT_MM = 150
+NINJA_BUST_SOURCE = Path(os.environ.get("SLOY_GALLERY_DIR", ROOT.parent / "Примеры")) / (
+    "Meshy_AI_kakashi_bust_3d_20261227_image-to-3d-texture.stl"
+)
 
 
 class InputError(Exception):
@@ -51,6 +59,37 @@ def stats_quote(stats: dict, scale: float, quantity: int) -> dict:
     bed = CFG["printer"]["bed_mm"]
     est["fits_bed"] = all(s <= b for s, b in zip(sorted(est["size_mm"]), sorted(bed)))
     return est
+
+
+@lru_cache(maxsize=1)
+def _ninja_bust_stats(source_mtime: int, source_size: int) -> dict:
+    stats = mesh_stats(read_stl(NINJA_BUST_SOURCE.read_bytes()), check=False)
+    if not all(math.isfinite(size) and size > 0 for size in stats.size_mm):
+        raise InputError(503, "Модель бюста недоступна.")
+    return {"size_mm": stats.size_mm, "volume_mm3": stats.volume_mm3, "area_mm2": stats.area_mm2}
+
+
+def gallery_model(height, quantity=1) -> dict:
+    try:
+        height = float(height)
+    except (ValueError, TypeError) as exc:
+        raise InputError(400, "Введите высоту модели в миллиметрах.") from exc
+    if not math.isfinite(height) or height < 0.1:
+        raise InputError(400, "Введите положительную высоту модели.")
+    height = round(height, 1)
+    if not NINJA_BUST_SOURCE.is_file():
+        raise InputError(404, "Модель бюста недоступна.")
+    source = NINJA_BUST_SOURCE.stat()
+    stats = _ninja_bust_stats(source.st_mtime_ns, source.st_size)
+    size = stats["size_mm"]
+    max_scale = min(bed / axis for axis, bed in zip(sorted(size), sorted(CFG["printer"]["bed_mm"])))
+    max_height = math.floor(max_scale * size[2] * 10) / 10
+    if height > max_height:
+        raise InputError(400, "Модель не помещается на печатный стол.")
+    scale = height / size[2]
+    return {"id": NINJA_BUST, "height_mm": height, "source_size_mm": size,
+            "max_height_mm": max_height, "scale": scale,
+            "estimate": stats_quote(stats, scale, clamp_qty(quantity))}
 
 
 def clamp_qty(v) -> int:
@@ -172,6 +211,15 @@ def _prepare_order(data: dict) -> tuple[str, dict, int, dict, list[tuple[str, by
         files.append(("photo.png", Path(job["photo"]).read_bytes()))
         params = {"job": token, "height_mm": h, "color": color,
                   "color_name": (filament_by_hex(color) or {}).get("ru", color)}
+    elif kind == "gallery":
+        if data.get("model") != NINJA_BUST:
+            raise InputError(404, "Модель бюста недоступна.")
+        model = gallery_model(data.get("height_mm"), qty)
+        est = model["estimate"]
+        tris = read_stl(NINJA_BUST_SOURCE.read_bytes())
+        tris *= model["scale"]
+        files.append(("model.stl", write_stl(drop_to_bed(tris))))
+        params = {"model": model["id"], "height_mm": model["height_mm"], "size_mm": est["size_mm"]}
     elif kind == "upload":
         token = check_token(str(data.get("upload", "")))
         up = db.get_upload(token)

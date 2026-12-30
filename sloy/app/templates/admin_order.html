@@ -16,6 +16,9 @@
         <dt>Надпись</dt><dd>«{{ s.line1 }}»{% if s.line2 %} / «{{ s.line2 }}»{% endif %}</dd>
         <dt>Параметры</dt><dd>{{ s.kind }}, {{ s.shape }}, {{ s.style }}, буквы {{ s.letter_mm }} мм, рамка {{ s.border_mm }} мм</dd>
         <dt>Цвета</dt><dd>{% for part, name in order.params.colors_named.items() %}{{ part }}: {{ name }}{% if not loop.last %}, {% endif %}{% endfor %}</dd>
+      {% elif order.kind == 'gallery' %}
+        <dt>Модель</dt><dd>{{ t('gallery_bust_title') }}</dd>
+        <dt>Габариты</dt><dd>{{ order.params.size_mm|join(' × ') }} мм</dd>
       {% elif order.kind == 'figurine' %}
         <dt>Высота</dt><dd>{{ order.params.height_mm }} мм</dd>
         <dt>Цвет</dt><dd>{{ order.params.color_name }}</dd>

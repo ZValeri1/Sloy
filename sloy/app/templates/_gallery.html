@@ -14,6 +14,9 @@
       </button>
       <div class="gallery-work-actions">
         <a class="btn ghost" href="/upload">{{ t('gallery_order_similar') }}</a>
+        {% if ninja_bust_available %}
+          <button class="btn" type="button" id="gallery-size-open" aria-haspopup="dialog">{{ t('gallery_order_same') }}</button>
+        {% endif %}
       </div>
     </div>
   </article>
@@ -23,4 +26,32 @@
     </form>
     <img alt="{{ t('gallery_bust_detail_alt') }}" width="960" height="1280">
   </dialog>
+  {% if ninja_bust_available %}
+    <dialog class="gallery-lightbox gallery-sizing" id="gallery-sizing" aria-labelledby="gallery-sizing-title">
+      <header class="gallery-sizing-head">
+        <h2 id="gallery-sizing-title">{{ t('gallery_bust_title') }}</h2>
+        <form method="dialog">
+          <button class="btn ghost" type="submit" autofocus>{{ t('gallery_close') }}</button>
+        </form>
+      </header>
+      <div class="gallery-sizing-layout">
+        <div class="viewer gallery-viewer" id="gallery-model">
+          <div class="empty" id="gallery-model-status" role="status" data-error="{{ t('gallery_preview_error') }}">
+            {{ t('gallery_model_loading') }}
+          </div>
+        </div>
+        <div class="gallery-size-controls" id="gallery-size-controls" data-height="{{ bust_height }}"
+             data-invalid="{{ t('gallery_size_invalid') }}" data-load-error="{{ t('gallery_size_error') }}">
+          <p>{{ t('gallery_linked_sizes') }}</p>
+          <div class="gallery-size-inputs">
+            <label>X · {{ t('gallery_x') }} <input inputmode="decimal" type="number" step="0.1" min="0.1" disabled></label>
+            <label>Y · {{ t('gallery_y') }} <input inputmode="decimal" type="number" step="0.1" min="0.1" disabled></label>
+            <label>Z · {{ t('gallery_z') }} <input inputmode="decimal" type="number" step="0.1" min="0.1" disabled></label>
+          </div>
+          <p class="hint" id="gallery-size-status" role="status"></p>
+          <a class="btn" id="gallery-continue" href="/gallery/ninja-bust" hidden>{{ t('gallery_continue') }}</a>
+        </div>
+      </div>
+    </dialog>
+  {% endif %}
 </section>

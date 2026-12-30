@@ -16,8 +16,11 @@
     </ol>
   {% endif %}
   <dl class="kv">
-    {% set kinds = {'sign': t('nav_sign'), 'figurine': t('nav_photo'), 'upload': t('nav_upload')} %}
+    {% set kinds = {'sign': t('nav_sign'), 'figurine': t('nav_photo'), 'upload': t('nav_upload'), 'gallery': t('gallery_bust_title')} %}
     <dt>{{ t('kind') }}</dt><dd>{{ kinds[order.kind] }}</dd>
+    {% if order.kind == 'gallery' %}
+      <dt>{{ t('size') }}</dt><dd>{{ order.params.size_mm|join(' × ') }} {{ 'mm' if lang == 'en' else 'мм' }}</dd>
+    {% endif %}
     {% if order.kind == 'sign' %}
       <dt>{{ t('line1') }}</dt><dd>{{ order.params.sign.line1 }}{% if order.params.sign.line2 %} / {{ order.params.sign.line2 }}{% endif %}</dd>
     {% endif %}
