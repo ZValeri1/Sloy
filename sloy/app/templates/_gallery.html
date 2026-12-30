@@ -1,0 +1,26 @@
+<section class="section" id="gallery" aria-labelledby="gallery-title">
+  <h2 id="gallery-title">{{ t('gallery_title') }}</h2>
+  <article class="gallery-work" aria-labelledby="gallery-bust-title">
+    <figure class="gallery-work-photo">
+      <img src="/static/gallery-ninja-full.webp" alt="{{ t('gallery_bust_full_alt') }}"
+           width="1280" height="960" loading="lazy">
+    </figure>
+    <div class="gallery-work-info">
+      <h3 id="gallery-bust-title">{{ t('gallery_bust_title') }}</h3>
+      <p class="gallery-work-meta">PLA Silk · {{ t('gallery_bust_height') }}</p>
+      <button class="gallery-detail" id="gallery-detail" type="button" aria-haspopup="dialog">
+        <img src="/static/gallery-ninja-detail.webp" width="960" height="1280" alt="" loading="lazy">
+        {{ t('gallery_detail') }}
+      </button>
+      <div class="gallery-work-actions">
+        <a class="btn ghost" href="/upload">{{ t('gallery_order_similar') }}</a>
+      </div>
+    </div>
+  </article>
+  <dialog class="gallery-lightbox" id="gallery-lightbox" aria-label="{{ t('gallery_detail') }}">
+    <form method="dialog">
+      <button class="btn ghost" type="submit" autofocus>{{ t('gallery_close_photo') }}</button>
+    </form>
+    <img alt="{{ t('gallery_bust_detail_alt') }}" width="960" height="1280">
+  </dialog>
+</section>

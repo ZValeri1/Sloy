@@ -1,5 +1,7 @@
 {% extends "base.html" %}
 {% block head %}
+<link rel="stylesheet" href="/static/gallery.css?v=1">
+<script type="module" src="/static/gallery.js?v=1"></script>
 {% if print_table %}
 <link rel="stylesheet" href="/static/print-table.css?v=3">
 <script type="module" src="/static/print-table.js?v=3"></script>
@@ -47,6 +49,8 @@
     </div>
   </div>
 </section>
+
+{% include "_gallery.html" %}
 
 <section class="section order-steps" aria-labelledby="steps-h">
   <h2 id="steps-h">{{ t('steps_title') }}</h2>
