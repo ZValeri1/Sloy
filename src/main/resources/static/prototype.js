@@ -15,6 +15,8 @@ const reset = document.querySelector('#reset');
 const orbitHelp = document.querySelector('#orbit-help');
 const placeholder = document.querySelector('#placeholder');
 const viewport = document.querySelector('#viewport');
+const previewColors = document.querySelector('#preview-colors');
+const colorButtons = [...previewColors.querySelectorAll('button[data-color]')];
 let busy = false;
 let photoUrl;
 let viewer;
@@ -79,6 +81,14 @@ form.addEventListener('submit', event => {
 });
 example.addEventListener('click', () => run(true));
 reset.addEventListener('click', () => viewer?.reset());
+for (const button of colorButtons) {
+  button.addEventListener('click', () => {
+    viewer?.setColor(button.dataset.color);
+    for (const option of colorButtons) {
+      option.setAttribute('aria-pressed', String(option === button));
+    }
+  });
+}
 
 print.addEventListener('click', async () => {
   busy = true;
@@ -113,6 +123,7 @@ async function run(demo, file) {
   controls();
   viewer?.dispose();
   viewer = null;
+  previewColors.hidden = true;
   previewActions.hidden = true;
   printStatus.hidden = true;
   print.disabled = false;
@@ -144,9 +155,13 @@ async function run(demo, file) {
     previewActions.hidden = false;
     placeholder.textContent = 'Открываем GLB…';
     try {
-      const { showModel } = await import('./preview.js');
+      const { showModel } = await import('./preview.js?v=2');
       viewer = await showModel(viewport, task.glbUrl);
       placeholder.hidden = true;
+      for (const option of colorButtons) {
+        option.setAttribute('aria-pressed', String(option.dataset.color === ''));
+      }
+      previewColors.hidden = false;
       reset.hidden = false;
       orbitHelp.hidden = false;
     } catch (error) {

@@ -1,5 +1,24 @@
-﻿$ErrorActionPreference = 'Stop'
-$secret = Read-Host 'Ключ Meshy API для контейнера «Слой»' -AsSecureString
+﻿param(
+    [switch]$Start,
+    [switch]$ReplaceKey,
+    [switch]$NoPrompt
+)
+
+$ErrorActionPreference = 'Stop'
+if ($NoPrompt -and $ReplaceKey) {
+    throw 'Замену ключа нельзя сочетать с режимом без ввода.'
+}
+
+. (Join-Path $PSScriptRoot 'meshy-key-store.ps1')
+
+$docker = (Get-Command docker.exe -CommandType Application).Source
+$composeFile = Join-Path $PSScriptRoot 'compose.yaml'
+if ($Start) {
+    & $docker compose -p sloy-spring -f $composeFile up -d --no-recreate sloy
+    if ($LASTEXITCODE -ne 0) { throw 'Не удалось запустить контейнер «Слой».' }
+}
+$secret = Get-SloyMeshyKey -ReplaceKey:$ReplaceKey -NoPrompt:$NoPrompt
+
 $buffer = [IntPtr]::Zero
 $transfer = $null
 try {
@@ -7,13 +26,13 @@ try {
         throw 'Введите непустой ключ Meshy API.'
     }
 
-    $start = New-Object System.Diagnostics.ProcessStartInfo
-    $start.FileName = (Get-Command docker.exe -CommandType Application).Source
-    $start.WorkingDirectory = $PSScriptRoot
-    $start.Arguments = 'compose -p sloy-spring -f compose.yaml exec -T sloy sh /app/set-meshy-key.sh'
-    $start.UseShellExecute = $false
-    $start.RedirectStandardInput = $true
-    $start.EnvironmentVariables.Remove('MESHY_API_KEY')
+    $processInfo = New-Object System.Diagnostics.ProcessStartInfo
+    $processInfo.FileName = $docker
+    $processInfo.WorkingDirectory = $PSScriptRoot
+    $processInfo.Arguments = 'compose -p sloy-spring -f compose.yaml exec -T sloy sh /app/set-meshy-key.sh'
+    $processInfo.UseShellExecute = $false
+    $processInfo.RedirectStandardInput = $true
+    $processInfo.EnvironmentVariables.Remove('MESHY_API_KEY')
 
     $buffer = [Runtime.InteropServices.Marshal]::SecureStringToBSTR($secret)
     for ($i = 0; $i -lt $secret.Length; $i++) {
@@ -23,7 +42,7 @@ try {
         }
     }
 
-    $transfer = [System.Diagnostics.Process]::Start($start)
+    $transfer = [System.Diagnostics.Process]::Start($processInfo)
     try {
         for ($i = 0; $i -lt $secret.Length; $i++) {
             $character = [Runtime.InteropServices.Marshal]::ReadInt16($buffer, 2 * $i)

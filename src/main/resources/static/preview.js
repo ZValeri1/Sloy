@@ -13,6 +13,11 @@ export async function showModel(container, url) {
   display.add(model);
   model.position.sub(center);
   display.scale.setScalar(2 / size);
+  const originalMaterials = new Map();
+  model.traverse(object => {
+    if (object.isMesh) originalMaterials.set(object, object.material);
+  });
+  const colorMaterial = new THREE.MeshStandardMaterial({ roughness: 0.8 });
 
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#eddfcb');
@@ -64,9 +69,18 @@ export async function showModel(container, url) {
 
   return {
     reset,
+    setColor(color) {
+      if (color) colorMaterial.color.set(color);
+      for (const [mesh, material] of originalMaterials) {
+        mesh.material = color ? colorMaterial : material;
+      }
+      render();
+    },
     dispose() {
       observer.disconnect();
       orbit.dispose();
+      for (const [mesh, material] of originalMaterials) mesh.material = material;
+      colorMaterial.dispose();
       scene.traverse(object => {
         object.geometry?.dispose();
         const materials = Array.isArray(object.material) ? object.material : [object.material];

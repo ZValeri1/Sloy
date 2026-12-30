@@ -10,40 +10,8 @@ if ($NoKey -and ($CheckAccount -or $ReplaceKey)) {
     throw 'Режим без ключа нельзя сочетать с проверкой аккаунта или заменой ключа.'
 }
 
-function Get-SloyMeshyKey {
-    $profileFolder = [Environment]::GetFolderPath([Environment+SpecialFolder]::LocalApplicationData)
-    if (-not $profileFolder) { throw 'Не удалось определить локальную папку профиля Windows.' }
-    $directory = Join-Path $profileFolder 'Sloy'
-    $keyFile = Join-Path $directory 'meshy-key.dpapi'
-    if (-not $ReplaceKey -and (Test-Path -LiteralPath $keyFile -PathType Leaf)) {
-        try {
-            return (Get-Content -LiteralPath $keyFile -Raw | ConvertTo-SecureString)
-        } catch {
-            throw 'Windows не смогла прочитать сохранённый ключ. Запустите .\run-meshy.ps1 -ReplaceKey.'
-        }
-    }
+. (Join-Path $PSScriptRoot 'meshy-key-store.ps1')
 
-    $inputKey = Read-Host 'Ключ Meshy API (сохранится в профиле Windows)' -AsSecureString
-    try {
-        if ($inputKey.Length -eq 0) { throw 'Введите непустой ключ Meshy API.' }
-        New-Item -ItemType Directory -Force -Path $directory | Out-Null
-        $staged = Join-Path $directory ("meshy-" + [Guid]::NewGuid().ToString("N") + ".tmp")
-        try {
-            ConvertFrom-SecureString -SecureString $inputKey | Set-Content -LiteralPath $staged -Encoding Ascii -NoNewline
-            if (Test-Path -LiteralPath $keyFile) {
-                [IO.File]::Replace($staged, $keyFile, [NullString]::Value)
-            } else {
-                [IO.File]::Move($staged, $keyFile)
-            }
-        } finally {
-            Remove-Item -LiteralPath $staged -Force -ErrorAction SilentlyContinue
-        }
-        return $inputKey
-    } catch {
-        $inputKey.Dispose()
-        throw
-    }
-}
 function Get-MeshyInfo([string]$Path, [string]$Key) {
     try {
         return Invoke-RestMethod -Uri "https://api.meshy.ai$Path" -Method Get -UseBasicParsing `
@@ -85,7 +53,7 @@ $start.EnvironmentVariables.Remove('MESHY_API_KEY_FILE')
 $server = $null
 try {
     if (-not $NoKey) {
-        $secret = Get-SloyMeshyKey
+        $secret = Get-SloyMeshyKey -ReplaceKey:$ReplaceKey
         $buffer = [IntPtr]::Zero
         try {
             if ($secret.Length -eq 0) { throw 'Введите непустой ключ Meshy API.' }

@@ -5,11 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Фигурка по фото — Слой</title>
   <link rel="stylesheet" href="/static/style.css?v=4">
-  <link rel="stylesheet" href="/prototype.css?v=3">
+  <link rel="stylesheet" href="/prototype.css?v=4">
   <script type="importmap">
     {"imports":{"three":"/vendor/build/three.module.min.js","three/addons/":"/vendor/examples/jsm/"}}
   </script>
-  <script type="module" src="/prototype.js"></script>
+  <script type="module" src="/prototype.js?v=2"></script>
 </head>
 <body>
   <div class="wrap">
@@ -50,6 +50,17 @@
           <div id="viewport" class="viewport">
             <div id="placeholder">Загрузите фото или запустите пример</div>
           </div>
+          <fieldset id="preview-colors" class="preview-colors" hidden>
+            <legend>Цвет в превью</legend>
+            <div class="color-options">
+              <button type="button" class="color-option" data-color="" aria-pressed="true">Исходный</button>
+              <button type="button" class="color-option" data-color="#fafafa" aria-pressed="false" style="--swatch:#fafafa">Белый</button>
+              <button type="button" class="color-option" data-color="#30343c" aria-pressed="false" style="--swatch:#30343c">Графит</button>
+              <button type="button" class="color-option" data-color="#b54932" aria-pressed="false" style="--swatch:#b54932">Терракота</button>
+              <button type="button" class="color-option" data-color="#3a69ac" aria-pressed="false" style="--swatch:#3a69ac">Синий</button>
+              <button type="button" class="color-option" data-color="#50a78d" aria-pressed="false" style="--swatch:#50a78d">Мятный</button>
+            </div>
+          </fieldset>
           <div class="job-status" role="status" aria-live="polite">
             <span id="status"></span>
             <progress id="progress" max="100" aria-label="Готовность модели" hidden></progress>

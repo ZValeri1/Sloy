@@ -57,6 +57,38 @@
 .job-status progress { display: block; accent-color: var(--action); width: 100%; margin-top: 8px; }
 #status[data-error="true"] { color: var(--danger); }
 .result #orbit-help { margin-bottom: 0; }
+.preview-colors {
+  min-inline-size: 0;
+  margin: 14px 0 0;
+  padding: 0;
+  border: 0;
+}
+.preview-colors legend { margin-bottom: 6px; padding: 0; font-weight: 650; }
+.color-options { display: flex; flex-wrap: wrap; gap: 6px; }
+.color-option {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 4px 9px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-s);
+  background: var(--paper);
+  color: inherit;
+  font: inherit;
+  font-size: .85rem;
+  cursor: pointer;
+}
+.color-option[data-color]:not([data-color=""])::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border: 1px solid var(--line);
+  border-radius: 50%;
+  background: var(--swatch);
+}
+.color-option[aria-pressed="true"] { border-color: var(--action); box-shadow: inset 0 0 0 1px var(--action); }
+.color-option:focus-visible { outline: 2px solid var(--action); outline-offset: 2px; }
 @media (max-width: 760px) {
   .prototype { grid-template-columns: minmax(0, 1fr); }
 }
