@@ -74,7 +74,7 @@ def _gallery_length(value) -> float:
         raise InputError(400, "Введите размеры модели в миллиметрах.")
     try:
         length = float(value)
-    except (ValueError, TypeError) as exc:
+    except (ValueError, TypeError, OverflowError) as exc:
         raise InputError(400, "Введите размеры модели в миллиметрах.") from exc
     if not math.isfinite(length) or length < 0.1:
         raise InputError(400, "Размеры модели должны быть положительными.")
@@ -103,7 +103,8 @@ def gallery_model(height=NINJA_BUST_HEIGHT_MM, quantity=1, dimensions=None) -> d
     size = stats["size_mm"]
     bed = CFG["printer"]["bed_mm"]
     if dimensions is None:
-        fitted = [axis * (height / size[2]) for axis in size]
+        ratio = height / size[2]
+        fitted = [size[0] * ratio, size[1] * ratio, height]
     else:
         fitted = dimensions
     if fitted[2] > bed[2] or any(axis > limit for axis, limit in zip(sorted(fitted[:2]), sorted(bed[:2]))):
